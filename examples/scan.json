@@ -1,0 +1,59 @@
+{
+  "target": "127.0.0.1:18443",
+  "sni": "localhost",
+  "scanned_at": "2026-12-20T03:48:09Z",
+  "connection": {
+    "version": "TLS 1.3",
+    "cipher_suite": "TLS_AES_128_GCM_SHA256",
+    "server_name": "localhost"
+  },
+  "certificates": [
+    {
+      "subject": "CN=localhost",
+      "issuer": "CN=localhost",
+      "dns_names": [
+        "localhost"
+      ],
+      "not_before": "2026-12-20T02:48:09Z",
+      "not_after": "2027-03-20T03:48:09Z",
+      "days_to_expiry": 89,
+      "lifetime_days": 90,
+      "key_type": "ECDSA",
+      "key_bits": 256,
+      "signature_algorithm": "ECDSA-SHA256",
+      "self_signed": true,
+      "unknown_authority": false
+    }
+  ],
+  "hostname_mismatch": false,
+  "versions": {
+    "tls10": false,
+    "tls11": false,
+    "tls12": true,
+    "tls13": true
+  },
+  "weak_ciphers": [],
+  "hsts": {
+    "checked": true,
+    "present": false,
+    "max_age": 0
+  },
+  "findings": [
+    {
+      "rule_id": "TLS-007",
+      "severity": "high",
+      "title": "Self-signed certificate",
+      "detail": "Certificate \"CN=localhost\" is self-signed (subject equals issuer).",
+      "advice": "Replace the certificate with one issued by a trusted CA."
+    },
+    {
+      "rule_id": "TLS-014",
+      "severity": "medium",
+      "title": "HSTS header missing",
+      "detail": "HTTPS response has no Strict-Transport-Security header.",
+      "advice": "Send Strict-Transport-Security with max-age of at least 15552000 seconds."
+    }
+  ],
+  "score": 70,
+  "grade": "C"
+}

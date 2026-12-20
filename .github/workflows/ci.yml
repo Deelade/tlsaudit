@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version: ["1.23", "1.24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test -race ./...
+      - name: End-to-end demo
+        run: |
+          go build -o /tmp/tlsaudit ./cmd/tlsaudit
+          go build -o /tmp/tlsaudit-demoserver ./examples/demoserver
+          /tmp/tlsaudit-demoserver --addr 127.0.0.1:18443 > /tmp/demoserver.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do
+            grep -q "listening" /tmp/demoserver.log && break
+            sleep 0.1
+          done
+          /tmp/tlsaudit version
+          test "$(/tmp/tlsaudit rules | grep -c '^TLS-')" -eq 15
+          set +e
+          /tmp/tlsaudit 127.0.0.1:18443 --sni localhost
+          code=$?
+          set -e
+          test "$code" -eq 1
+          /tmp/tlsaudit 127.0.0.1:18443 --sni localhost --min-severity critical > /dev/null
+          set +e
+          /tmp/tlsaudit 127.0.0.1:18443 --sni localhost --format json --http > /tmp/scan.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          grep -q '"rule_id": "TLS-007"' /tmp/scan.json
+          grep -q '"rule_id": "TLS-014"' /tmp/scan.json
+          echo "end-to-end demo passed"
